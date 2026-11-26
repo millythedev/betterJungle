@@ -1,26 +1,18 @@
-import { useLocation, Link } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    // Only log if it's not the base route
-    if (location.pathname !== "/" && location.pathname !== "/betterJungle/") {
-      console.error(
-        "404 Error: User attempted to access non-existent route:",
-        location.pathname
-      );
-    }
-  }, [location.pathname]);
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+    <div className="min-h-screen flex items-center justify-center noxian-gradient text-white">
       <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <Link to="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
+        <h1 className="text-6xl font-bold mb-4 noxian-gold-text">404</h1>
+        <p className="text-xl text-red-200 mb-6">nothing in this part of the jungle</p>
+        <Link to="/">
+          <Button className="noxian-button">
+            <ChevronLeft className="mr-2" />
+            Back to Champions
+          </Button>
         </Link>
       </div>
     </div>

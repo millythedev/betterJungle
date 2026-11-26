@@ -1,27 +1,43 @@
 # Better Jungle
 
-Better Jungle is a League of Legends tool designed to help players optimize their jungle gameplay and decision-making.
+my league of legends jungle tool. it has my favorite jungle champs with their builds, runes, counters and tips, plus an item calculator so you can see how your stats change by level and what you buy. i made it because the live apps like blitz eat up way too much cpu while i'm in game.
 
 ## Website
-Visit my website: [Better Jungle](https://millythedev.github.io/betterJungle/)
 
-## Project info
+[Better Jungle](https://millythedev.github.io/betterJungle/)
 
-## How can I edit this code?
+## Features
 
-## What technologies are used for this project?
-This project is built with:
+- 6 champs right now: Viego, Nunu & Willump, Gwen, Hecarim, Kindred and Rengar
+- multiple item builds per champ split up by game phase
+- rune pages, counters and tips for each champ
+- level slider (1-18) that updates base stats
+- inventory where you can add items and see the stat changes
+- pick your lane opponent to highlight items that counter them
 
-- Vite
-- TypeScript
+## Adding a Champion
+
+all the champ info lives in `src/data/championsData.ts`. copy one of the entries, change the stats, abilities and builds, and it shows up on the home page automatically.
+
+## Tech Stack
+
 - React
-- shadcn-ui
+- TypeScript
+- Vite
 - Tailwind CSS
+- shadcn/ui
+- Framer Motion
+- images from Riot's Data Dragon CDN
 
-## How can I deploy this project?
+## Running Locally
 
-You can deploy this project using any hosting platform that supports static sites like Vercel, Netlify, or GitHub Pages.
+```sh
+git clone https://github.com/millythedev/betterJungle.git
+cd betterJungle
+npm install
+npm run dev
+```
 
-## Can I connect a custom domain?
+## Deployment
 
-Yes, you can connect any custom domain by configuring your DNS settings with your domain provider.
+pushing to master runs the GitHub Actions workflow which builds the site and deploys it to GitHub Pages

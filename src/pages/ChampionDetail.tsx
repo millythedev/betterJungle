@@ -22,7 +22,7 @@ import { Inventory } from "@/components/Inventory";
 import { LaneOpponentDropdown } from "@/components/LaneOpponentDropdown";
 import { ChampionAbilities } from "@/components/ChampionAbilities";
 
-// Extended game items database - these would normally come from your API or data file
+// every item you can buy in the inventory section
 const gameItems = [
   // Attack items
   { id: "infinity-edge", name: "Infinity Edge", image: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/item/3031.png", cost: 3400, stats: { "Attack Damage": 70, "Critical Chance": "20%" }, description: "Critical strikes deal 35% bonus damage.", tier: 3 },
@@ -76,23 +76,6 @@ const gameItems = [
   { id: "swiftness", name: "Boots of Swiftness", image: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/item/3009.png", cost: 900, stats: { "Movement Speed": 60 }, description: "Reduces the effectiveness of slows by 25%.", tier: 2 },
 ];
 
-// Viego optimal items
-const viegoOptimal = ["divine-sunderer", "botrk", "steraks", "deaths-dance", "maw", "ninja-tabi", "galeforce", "kraken-slayer", "infinity-edge"];
-
-// Nunu optimal items
-const nunuOptimal = ["sunfire", "thornmail", "force-nature", "abyssal", "randuins", "merc-treads", "frostfire"];
-
-// Gwen optimal items
-const gwenOptimal = ["riftmaker", "nashors", "zhonyas", "cosmic", "rabadons", "merc-treads", "banshees"];
-
-// Champion-specific function to determine optimal items
-const isOptimalFor = (itemId: string, championId: string) => {
-  if (championId === "viego") return viegoOptimal.includes(itemId);
-  if (championId === "nunu") return nunuOptimal.includes(itemId);
-  if (championId === "gwen") return gwenOptimal.includes(itemId);
-  return false;
-};
-
 const ChampionDetail = () => {
   const { id } = useParams<{ id: string }>();
   const [level, setLevel] = useState<number>(1);
@@ -100,18 +83,13 @@ const ChampionDetail = () => {
   const [selectedOpponent, setSelectedOpponent] = useState<string | null>(null);
   const champion = championsData.find(champ => champ.id === id);
   
-  // Add optimal flag to items based on champion
-  const markOptimalItems = (items: any[], championId: string) => {
-    return items.map(item => ({
-      ...item,
-      optimal: isOptimalFor(item.id, championId || "")
-    }));
-  };
-  
-  // Apply champion-specific optimization to the full items list
+  // flag the items that are good on this champ so they get highlighted in the shop
   const processedItems = useMemo(() => {
     if (!champion) return [];
-    return markOptimalItems(gameItems, champion.id);
+    return gameItems.map(item => ({
+      ...item,
+      optimal: champion.optimalItems.includes(item.id)
+    }));
   }, [champion]);
   
   // Calculate inventory stat modifiers
@@ -157,148 +135,8 @@ const ChampionDetail = () => {
     );
   }
   
-  // Define base stats for the champion - This would normally come from your data
-  const championBaseStats = {
-    "Health": { base: champion.id === "viego" ? 630 : champion.id === "nunu" ? 580 : 550, perLevel: champion.id === "viego" ? 109 : champion.id === "nunu" ? 90 : 85 },
-    "Attack Damage": { base: champion.id === "viego" ? 60 : champion.id === "nunu" ? 61 : 63, perLevel: 3.5 },
-    "Armor": { base: champion.id === "viego" ? 34 : champion.id === "nunu" ? 29 : 39, perLevel: 4 },
-    "Magic Resist": { base: champion.id === "viego" ? 32 : champion.id === "nunu" ? 32 : 32, perLevel: 1.25 },
-    "Attack Speed": { base: champion.id === "viego" ? 0.658 : champion.id === "nunu" ? 0.625 : 0.69, perLevel: 0.025 },
-    "Movement Speed": { base: champion.id === "viego" ? 345 : champion.id === "nunu" ? 340 : 340, perLevel: 0 }
-  };
-
-  // Champion abilities data - this would normally come from your API
-  const championAbilities = {
-    viego: [
-      {
-        name: "Blade of the Ruined King",
-        key: "P",
-        description: "Viego can temporarily possess enemy champions he helps kill, healing for a portion of their max health and gaining access to their basic abilities.",
-        cooldown: "N/A",
-        cost: "N/A",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/passive/ViegoP.png"
-      },
-      {
-        name: "Blade of the Ruined King",
-        key: "Q",
-        description: "Viego thrusts his blade forward, dealing damage to all enemies hit. The blade deals bonus damage to monsters.",
-        cooldown: "5s",
-        cost: "No Cost",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/ViegoQ.png"
-      },
-      {
-        name: "Spectral Maw",
-        key: "W",
-        description: "Viego charges up and dashes forward, stunning and damaging the first enemy hit.",
-        cooldown: "13/12/11/10/9s",
-        cost: "No Cost",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/ViegoW.png"
-      },
-      {
-        name: "Harrowed Path",
-        key: "E",
-        description: "Viego spreads Black Mist around a nearby wall. While in the mist, Viego gains camouflage and increased attack speed.",
-        cooldown: "20/19/18/17/16s",
-        cost: "No Cost",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/ViegoE.png"
-      },
-      {
-        name: "Heartbreaker",
-        key: "R",
-        description: "Viego discards any body he is possessing and teleports forward, attacking the enemy champion with the lowest percent health and dealing bonus damage based on their missing health.",
-        cooldown: "120/100/80s",
-        cost: "No Cost", 
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/ViegoR.png"
-      }
-    ],
-    nunu: [
-      {
-        name: "Call of the Freljord",
-        key: "P",
-        description: "Nunu and Willump's spells and attacks mark champions, large monsters, and large minions with Snowbind, causing their next attack to root.",
-        cooldown: "N/A",
-        cost: "N/A",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/passive/NunuPassive.png"
-      },
-      {
-        name: "Consume",
-        key: "Q",
-        description: "Willump takes a bite out of an enemy, dealing true damage to monsters and healing himself.",
-        cooldown: "12/11/10/9/8s",
-        cost: "60 Mana",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/NunuQ.png"
-      },
-      {
-        name: "Biggest Snowball Ever!",
-        key: "W",
-        description: "Nunu and Willump roll a snowball that grows in size and speed, damaging and knocking up enemies when it hits them.",
-        cooldown: "14s",
-        cost: "50 Mana",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/NunuW.png"
-      },
-      {
-        name: "Snowball Barrage",
-        key: "E",
-        description: "Nunu throws up to 3 snowballs that damage and slow enemies, with the final snowball rooting them.",
-        cooldown: "14/13/12/11/10s",
-        cost: "50 Mana",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/NunuE.png"
-      },
-      {
-        name: "Absolute Zero",
-        key: "R",
-        description: "Nunu and Willump create an ice storm that slows enemies and deals massive damage after channeling.",
-        cooldown: "120/110/100s",
-        cost: "100 Mana",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/NunuR.png"
-      }
-    ],
-    gwen: [
-      {
-        name: "Thousand Cuts",
-        key: "P",
-        description: "Gwen's attacks deal bonus magic damage on-hit based on a percentage of her enemies' maximum health.",
-        cooldown: "N/A",
-        cost: "N/A",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/passive/GwenP.png"
-      },
-      {
-        name: "Snip Snip!",
-        key: "Q",
-        description: "Gwen snips her scissors 2-6 times, dealing magic damage in a cone. The center of each snip deals true damage and applies Thousand Cuts.",
-        cooldown: "6.5s",
-        cost: "50 Mana",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/GwenQ.png"
-      },
-      {
-        name: "Hallowed Mist",
-        key: "W",
-        description: "Gwen creates a mist for 5 seconds that grants her bonus armor and magic resist. Enemies outside the mist cannot target Gwen.",
-        cooldown: "20s",
-        cost: "70 Mana",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/GwenW.png"
-      },
-      {
-        name: "Skip 'n Slash",
-        key: "E",
-        description: "Gwen dashes and gains attack speed, range, and on-hit magic damage for 4 seconds. Each attack reduces this ability's cooldown.",
-        cooldown: "13s",
-        cost: "40 Mana",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/GwenE.png"
-      },
-      {
-        name: "Needlework",
-        key: "R",
-        description: "Gwen fires needles in a line that deal magic damage and slow enemies. She can recast this ability 2 more times with increased effects.",
-        cooldown: "120/100/80s",
-        cost: "100 Mana",
-        icon: "https://ddragon.leagueoflegends.com/cdn/11.15.1/img/spell/GwenR.png"
-      }
-    ]
-  };
-
-  // Get abilities for the selected champion
-  const abilities = championAbilities[id as keyof typeof championAbilities] || [];
+  const championBaseStats = champion.baseStats;
+  const abilities = champion.abilities;
 
   return (
     <div className="min-h-screen noxian-gradient text-white">

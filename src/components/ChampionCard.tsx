@@ -22,7 +22,7 @@ const ChampionCard = forwardRef<HTMLDivElement, ChampionCardProps>(
       >
         <div className="relative h-48 overflow-hidden">
           <img 
-            src={image} // Remove the /images prefix
+            src={image}
             alt={name} 
             className="w-full h-full object-cover" 
           />
